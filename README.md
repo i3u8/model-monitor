@@ -1,5 +1,8 @@
 # model-monitor
 
+> **Live showcase:** <https://redreamality.com/model-monitor/> (GitHub Pages, served from `docs/`; also reachable at <https://redreamality.github.io/model-monitor/>)
+
+
 Resident AI new-model monitoring service covering major LLM labs, video/image generation labs, Hugging Face organizations & trending models, and GitHub model/inference-engine releases.
 
 ## Structure
@@ -8,6 +11,8 @@ Resident AI new-model monitoring service covering major LLM labs, video/image ge
 - `monitor.py` — Main polling loop with per-source timeouts, error isolation, SQLite deduplication, and baseline seeding
 - `run.sh` — Daemon lifecycle helper (`start|stop|restart|status`)
 - `check.py` — Health check & new-item query CLI (`--health`, `--new`, `--mark-notified`, `--recent`)
+- `export_showcase.py` — Exports a sanitized snapshot (`docs/data.json`) from `data/monitor.db`, `data/status.json` and `sources.json` for the showcase page
+- `docs/` — Static showcase page (`index.html` + `data.json`), no build step, no external assets
 - `data/` — Runtime state (`monitor.db`, `monitor.pid`, `status.json`, gitignored)
 - `logs/` — Rotating logs (`monitor.log`, gitignored)
 
@@ -28,3 +33,15 @@ python3 check.py --new --json
 python3 check.py --mark-notified
 python3 check.py --recent 10
 ```
+
+## Showcase page
+
+`docs/index.html` is a zero-dependency static page (system fonts, inline SVG, light/dark) that renders `docs/data.json`: headline metrics, a filterable/searchable feed of recent releases, and the matrix of monitored sources with health dots.
+
+```bash
+python3 export_showcase.py          # refresh docs/data.json from the live monitor
+python3 -m http.server -d docs 8000 # preview at http://localhost:8000
+git add docs && git commit -m "Refresh showcase data" && git push
+```
+
+The export only contains public fields (source names/URLs, item titles/links/timestamps, health booleans) — never errors, paths, or PIDs.

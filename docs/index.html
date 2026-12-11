@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Monitor — AI new-model radar</title>
+<meta name="description" content="A resident watcher for new AI models: 97 sources across LLM labs, video &amp; image generators, Hugging Face and GitHub, polled every 15 minutes.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b5bf0'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='white' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%235eead4'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#fafaf9; --panel:#fff; --ink:#18181b; --muted:#6b6b72; --line:#e7e5e4; --soft:#f5f5f4;
+  --brand:#5b5bf0; --brand-ink:#4a40e0; --accent:#14b8a6; --ok:#16a34a; --bad:#dc2626;
+  --grad:linear-gradient(135deg,#5b5bf0 0%,#7c87fb 50%,#2dd4bf 100%);
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"JetBrains Mono",Menlo,Consolas,monospace;
+}
+:root[data-theme=dark]{
+  --bg:#0b0b0e; --panel:#131318; --ink:#f4f4f5; --muted:#9a9aa4; --line:#26262d; --soft:#1a1a21;
+  --brand:#8a93ff; --brand-ink:#a3b0ff; --accent:#2dd4bf; --ok:#4ade80; --bad:#f87171;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#0b0b0e; --panel:#131318; --ink:#f4f4f5; --muted:#9a9aa4; --line:#26262d; --soft:#1a1a21;
+    --brand:#8a93ff; --brand-ink:#a3b0ff; --accent:#2dd4bf; --ok:#4ade80; --bad:#f87171;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.mono{font-family:var(--mono)}
+/* nav */
+nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em}
+.logo svg{width:26px;height:26px}
+.nav-r{display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 14px;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;transition:border-color .15s,transform .15s}
+.btn:hover{border-color:var(--brand)}
+.btn svg{width:16px;height:16px}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.primary:hover{opacity:.88}
+/* hero */
+.hero{padding:56px 0 40px;position:relative}
+.hero::before{content:"";position:absolute;inset:-80px 0 auto 0;height:420px;background:radial-gradient(60% 60% at 20% 20%,rgba(91,91,240,.16),transparent 70%),radial-gradient(50% 50% at 85% 10%,rgba(45,212,191,.14),transparent 70%);pointer-events:none;z-index:-1}
+.kicker{display:inline-flex;align-items:center;gap:8px;border:1px solid color-mix(in srgb,var(--brand) 35%,transparent);background:color-mix(in srgb,var(--brand) 10%,transparent);color:var(--brand-ink);padding:5px 14px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.04em}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+h1{font-size:clamp(40px,7vw,68px);line-height:1.04;letter-spacing:-.035em;margin:20px 0 14px;font-weight:800}
+h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{max-width:640px;font-size:clamp(16px,2vw,19px);color:var(--muted);margin:0 0 26px}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:40px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px}
+.stat b{display:block;font-size:34px;line-height:1.1;letter-spacing:-.03em;font-weight:800}
+.stat b small{font-size:15px;color:var(--muted);font-weight:600;letter-spacing:0}
+.stat span{display:block;margin-top:6px;font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+/* sections */
+section{padding:36px 0}
+h2{display:flex;align-items:center;gap:12px;font-size:24px;letter-spacing:-.02em;margin:0 0 6px}
+h2::before{content:"";width:5px;height:24px;border-radius:3px;background:var(--grad)}
+.sub{color:var(--muted);margin:0 0 20px;font-size:14.5px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:500;cursor:pointer;font-family:inherit}
+.tab:hover{color:var(--ink);border-color:var(--brand)}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab i{font-style:normal;opacity:.6;margin-left:5px;font-size:12px}
+.search{position:relative;flex:1;min-width:200px;max-width:320px}
+.search input{width:100%;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 12px 8px 34px;font:inherit;font-size:14px;outline:none}
+.search input:focus{border-color:var(--brand)}
+.search svg{position:absolute;left:11px;top:50%;width:15px;height:15px;transform:translateY(-50%);color:var(--muted)}
+.feed{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+.row{display:grid;grid-template-columns:92px 1fr auto;gap:14px;align-items:center;padding:13px 18px;border-top:1px solid var(--line);transition:background .12s}
+.row:first-child{border-top:0}
+.row:hover{background:var(--soft)}
+.row time{font:12.5px var(--mono);color:var(--muted)}
+.row .t{font-weight:600;line-height:1.35;word-break:break-word}
+.row .s{font-size:12.5px;color:var(--muted);margin-top:2px}
+.tag{font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.tag.llm{color:#5b5bf0;background:rgba(91,91,240,.1);border-color:rgba(91,91,240,.28)}
+.tag.media{color:#c026d3;background:rgba(192,38,211,.09);border-color:rgba(192,38,211,.26)}
+.tag.hf{color:#d97706;background:rgba(245,158,11,.11);border-color:rgba(245,158,11,.32)}
+.tag.github{color:#0d9488;background:rgba(20,184,166,.1);border-color:rgba(20,184,166,.3)}
+:root[data-theme=dark] .tag.llm{color:#a3b0ff}:root[data-theme=dark] .tag.media{color:#e879f9}:root[data-theme=dark] .tag.hf{color:#fbbf24}:root[data-theme=dark] .tag.github{color:#5eead4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tag.llm{color:#a3b0ff}:root:not([data-theme=light]) .tag.media{color:#e879f9}:root:not([data-theme=light]) .tag.hf{color:#fbbf24}:root:not([data-theme=light]) .tag.github{color:#5eead4}}
+.empty{padding:36px;text-align:center;color:var(--muted)}
+/* sources */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:16px 18px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary .n{margin-left:auto;font:13px var(--mono);color:var(--muted)}
+summary::after{content:"+";font:400 20px/1 var(--mono);color:var(--muted);width:16px;text-align:center}
+details[open] summary::after{content:"–"}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 18px 18px;max-height:340px;overflow:auto}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 10px;font-size:12.5px}
+.chip:hover{border-color:var(--brand)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
+.dot.bad{background:var(--bad)}
+/* arch */
+.arch{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;position:relative}
+.step .no{font:12px var(--mono);color:var(--brand-ink)}
+.step h3{margin:6px 0 6px;font-size:16px;letter-spacing:-.01em}
+.step p{margin:0;font-size:13.5px;color:var(--muted)}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:26px 0 40px;color:var(--muted);font-size:13.5px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+footer a:hover{color:var(--ink)}
+#err{display:none;margin-top:14px;padding:10px 14px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:13.5px}
+@media (max-width:820px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .grid{grid-template-columns:1fr}
+  .arch{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:560px){
+  .row{grid-template-columns:1fr auto;gap:4px 10px;padding:12px 14px}
+  .row time{grid-column:1/-1}
+  .arch{grid-template-columns:1fr}
+  .hero{padding-top:36px}
+}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="#top" id="top" aria-label="Model Monitor">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#5b5bf0"/><circle cx="16" cy="16" r="9" fill="none" stroke="#fff" stroke-width="2"/><path d="M16 16 L23 10" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="16" r="2.6" fill="#5eead4"/></svg>
+      Model Monitor
+    </a>
+    <div class="nav-r">
+      <button class="btn" id="theme" type="button" aria-label="Toggle theme" title="Toggle theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <a class="btn primary" href="https://github.com/redreamality/model-monitor" id="gh-top" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 23.5 12C23.5 5.7 18.3.5 12 .5z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <span class="kicker"><span class="pulse"></span> LIVE · AI 新模型雷达</span>
+    <h1>Model <span>Monitor</span></h1>
+    <p class="lead">A resident watcher for new AI models. It polls LLM labs, video &amp; image generators, Hugging Face and GitHub around the clock, de-duplicates into SQLite, and lets a bot check in every hour.<br>AI 新模型常驻监控：一次布好，之后只看真正的新东西。</p>
+    <div class="cta">
+      <a class="btn primary" href="#signals">Recent signals ↓</a>
+      <a class="btn" href="#sources">Monitored sources</a>
+      <a class="btn" href="https://github.com/redreamality/model-monitor" id="gh-hero" rel="noopener">View repository</a>
+    </div>
+    <div class="stats" id="stats" aria-live="polite">
+      <div class="stat"><b>—</b><span>sources</span></div>
+      <div class="stat"><b>—</b><span>healthy</span></div>
+      <div class="stat"><b>—</b><span>poll interval</span></div>
+      <div class="stat"><b>—</b><span>items tracked</span></div>
+    </div>
+    <div id="err">Live data could not be loaded (<code>data.json</code>). Showing the static page only.</div>
+  </header>
+
+  <section id="signals">
+    <h2>Recent Signals</h2>
+    <p class="sub">Latest releases captured by the monitor — filter by category or search by keyword. <span id="asof"></span></p>
+    <div class="toolbar">
+      <div class="tabs" id="tabs" role="group" aria-label="Filter by category"></div>
+      <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search title or source…" aria-label="Search signals" autocomplete="off"></label>
+    </div>
+    <div class="feed" id="feed"><div class="empty">Loading…</div></div>
+  </section>
+
+  <section id="sources">
+    <h2>Monitored Sources</h2>
+    <p class="sub">Every source is probed each cycle with its own timeout; a failing source never blocks the others. Green dot = last poll succeeded.</p>
+    <div class="grid" id="matrix"></div>
+  </section>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <p class="sub">Code does the watching; the bot checks the watcher.</p>
+    <div class="arch">
+      <div class="step"><div class="no">01</div><h3>Resident collector</h3><p>A Python loop polls RSS feeds, lab homepages, the Hugging Face API and GitHub releases / search every 15 minutes with hot-reloaded <code>sources.json</code>.</p></div>
+      <div class="step"><div class="no">02</div><h3>SQLite de-dup</h3><p>Every item is keyed per source and stored once. The first pass seeds a baseline so only genuinely new items are flagged.</p></div>
+      <div class="step"><div class="no">03</div><h3>Hourly bot patrol</h3><p>A bot verifies the daemon and source health, filters noise, and reports real new models or anomalies — then goes quiet if nothing happened.</p></div>
+      <div class="step"><div class="no">04</div><h3>X for the long tail</h3><p>Emerging and niche labs surface on X first; the patrol adds those signals on top of the structured feeds.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Model Monitor · snapshot <span id="gen" class="mono">—</span></span>
+    <span><a href="https://github.com/redreamality/model-monitor" id="gh-foot" rel="noopener">Source on GitHub</a> · <a href="https://redreamality.com/" rel="noopener">redreamality.com</a></span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var REPO = "https://github.com/redreamality/model-monitor";
+  ["gh-top","gh-hero","gh-foot"].forEach(function(id){document.getElementById(id).href = REPO;});
+
+  var root = document.documentElement, saved = null;
+  try{saved = localStorage.getItem("mm-theme");}catch(e){}
+  if(saved) root.dataset.theme = saved;
+  document.getElementById("theme").addEventListener("click", function(){
+    var dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try{localStorage.setItem("mm-theme", root.dataset.theme);}catch(e){}
+  });
+
+  function el(tag, cls, text){var n=document.createElement(tag); if(cls)n.className=cls; if(text!=null)n.textContent=text; return n;}
+  function short(n){return n.replace(/^(HF org|GitHub releases|HF Trending)\s*:?\s*/i, function(m){return /Trending/i.test(m)?"Trending · ":"";});}
+  function fmt(iso){
+    var d = new Date(iso); if(isNaN(d)) return "";
+    var diff = (Date.now()-d)/36e5;
+    var date = d.toLocaleDateString(undefined,{month:"short",day:"numeric"});
+    if(/T00:00:00Z$/.test(iso)) return date;
+    return date+" "+d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit",hour12:false});
+  }
+  var LABEL = {llm:"LLM", media:"Video & Image", hf:"Hugging Face", github:"GitHub"};
+  var state = {tab:"all", q:"", items:[]};
+
+  function renderFeed(){
+    var feed = document.getElementById("feed"); feed.textContent = "";
+    var q = state.q.trim().toLowerCase();
+    var rows = state.items.filter(function(i){
+      return (state.tab==="all" || i.tab===state.tab) && (!q || (i.title+" "+i.source).toLowerCase().indexOf(q)>-1);
+    });
+    if(!rows.length){feed.appendChild(el("div","empty","No signals match this filter."));return;}
+    rows.forEach(function(i){
+      var a = el("a","row"); a.href=i.url; a.target="_blank"; a.rel="noopener noreferrer";
+      a.appendChild(el("time",null,fmt(i.time)));
+      var mid = el("div"); mid.appendChild(el("div","t",i.title)); mid.appendChild(el("div","s",short(i.source))); a.appendChild(mid);
+      a.appendChild(el("span","tag "+i.tab,LABEL[i.tab]||i.tab));
+      feed.appendChild(a);
+    });
+  }
+
+  function renderTabs(tabs, total){
+    var box = document.getElementById("tabs"); box.textContent = "";
+    var defs = [{id:"all",label:"All",n:total}].concat(tabs.map(function(t){
+      return {id:t.id,label:t.label,n:state.items.filter(function(i){return i.tab===t.id;}).length};
+    }));
+    defs.forEach(function(d){
+      var b = el("button","tab",d.label); b.type="button"; b.setAttribute("aria-pressed", String(d.id===state.tab));
+      b.appendChild(el("i",null,String(d.n)));
+      b.addEventListener("click", function(){state.tab=d.id; renderTabs(tabs,total); renderFeed();});
+      box.appendChild(b);
+    });
+  }
+
+  function renderStats(o){
+    var s = document.getElementById("stats"); s.textContent = "";
+    function card(v, unit, label){var c=el("div","stat"), b=el("b",null,v); if(unit){b.appendChild(el("small",null," "+unit));} c.appendChild(b); c.appendChild(el("span",null,label)); s.appendChild(c);}
+    card(String(o.sources_total), "", "sources monitored");
+    card(Math.round(100*o.sources_healthy/o.sources_total)+"%", o.sources_healthy+"/"+o.sources_total, "healthy");
+    card(String(o.interval_min), "min", "poll interval");
+    card(o.items_total.toLocaleString(), "", "items tracked");
+  }
+
+  function renderMatrix(o, sources){
+    var m = document.getElementById("matrix"); m.textContent = "";
+    var names = {llm:"Major LLM labs · 主流大模型厂商", media:"Video & Image generation · 视频与图像", hf:"Hugging Face", github:"GitHub releases & hot repos"};
+    o.tabs.forEach(function(t, idx){
+      var d = el("details"); if(idx<2) d.open = true;
+      var sm = el("summary"); sm.appendChild(el("span","dot"+(t.healthy===t.sources?"":" bad")));
+      sm.appendChild(el("span",null,names[t.id]||t.label));
+      sm.appendChild(el("span","n",t.healthy+"/"+t.sources)); d.appendChild(sm);
+      var chips = el("div","chips");
+      sources.filter(function(s){return s.tab===t.id;}).forEach(function(s){
+        var c = el("a","chip"); c.href=s.url; c.target="_blank"; c.rel="noopener noreferrer";
+        c.appendChild(el("span","dot"+(s.ok?"":" bad"))); c.appendChild(el("span",null,short(s.name)));
+        c.title = s.kind; chips.appendChild(c);
+      });
+      d.appendChild(chips); m.appendChild(d);
+    });
+  }
+
+  fetch("./data.json", {cache:"no-cache"}).then(function(r){
+    if(!r.ok) throw new Error(r.status); return r.json();
+  }).then(function(d){
+    state.items = d.items;
+    renderStats(d.overview);
+    renderTabs(d.overview.tabs, d.items.length);
+    renderFeed();
+    renderMatrix(d.overview, d.sources);
+    if(d.overview.last_poll_at) document.getElementById("asof").textContent = "Last poll: "+fmt(d.overview.last_poll_at)+" (local time).";
+    document.getElementById("gen").textContent = (d.generated_at||"").replace("T"," ").replace("Z"," UTC");
+    document.getElementById("q").addEventListener("input", function(e){state.q=e.target.value; renderFeed();});
+  }).catch(function(){
+    document.getElementById("err").style.display = "block";
+    document.getElementById("feed").textContent = "";
+    document.getElementById("feed").appendChild(el("div","empty","Live data unavailable."));
+  });
+})();
+</script>
+</body>
+</html>
