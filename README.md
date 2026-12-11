@@ -12,7 +12,7 @@ Resident AI new-model monitoring service covering major LLM labs, video/image ge
 - `run.sh` — Daemon lifecycle helper (`start|stop|restart|status`)
 - `check.py` — Health check & new-item query CLI (`--health`, `--new`, `--mark-notified`, `--recent`)
 - `export_showcase.py` — Exports a sanitized snapshot (`docs/data.json`) from `data/monitor.db`, `data/status.json` and `sources.json` for the showcase page
-- `docs/` — Static showcase page (`index.html` + `data.json`), no build step, no external assets
+- `docs/` — Static showcase page (`index.html` + `data.json` + `fonts/`), no build step; shares header, footer, fonts and theme with redreamality.com
 - `data/` — Runtime state (`monitor.db`, `monitor.pid`, `status.json`, gitignored)
 - `logs/` — Rotating logs (`monitor.log`, gitignored)
 
@@ -36,7 +36,9 @@ python3 check.py --recent 10
 
 ## Showcase page
 
-`docs/index.html` is a zero-dependency static page (system fonts, inline SVG, light/dark) that renders `docs/data.json`: headline metrics, a filterable/searchable feed of recent releases, and the matrix of monitored sources with health dots.
+`docs/index.html` is a hand-maintained static page (never overwritten by `export_showcase.py`, which only writes `docs/data.json`) that renders `docs/data.json`: headline metrics, a filterable/searchable feed of recent releases, and the matrix of monitored sources with health dots.
+
+It shares UI with the main site <https://redreamality.com/>: the same top nav and footer (absolute `/` paths, so it only works when served under redreamality.com), self-hosted Sora/Inter/JetBrains Mono in `docs/fonts/`, and the same theme contract (`localStorage` key `theme`, `<html class="dark">`), so the light/dark choice stays in sync between the two. Every external link is routed through `/go/?to=<encoded url>` with `rel="noopener noreferrer nofollow"`. When the main site's header or footer changes, update the markup in `docs/index.html` by hand.
 
 ```bash
 python3 export_showcase.py          # refresh docs/data.json from the live monitor
