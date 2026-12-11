@@ -1,0 +1,949 @@
+{
+ "settings": {
+  "interval_sec": 900,
+  "timeout_sec": 20,
+  "workers": 8,
+  "max_items_per_source": 40,
+  "user_agent": "Mozilla/5.0 (compatible; ModelMonitor/1.0; +local)",
+  "hf_exclude_regex": "(?i)(gguf|awq|gptq|bnb|mlx|nvfp4|fp8|fp4|int4|int8|4bit|8bit|exl2|onnx|quantized|-bf16$|ggml)"
+ },
+ "sources": [
+  {
+   "id": "openai_news",
+   "name": "OpenAI News",
+   "category": "llm",
+   "kind": "rss",
+   "url": "https://openai.com/news/rss.xml",
+   "enabled": true
+  },
+  {
+   "id": "anthropic_news",
+   "name": "Anthropic News (official page)",
+   "category": "llm",
+   "kind": "html_links",
+   "url": "https://www.anthropic.com/news",
+   "link_regex": "^https://www\\.anthropic\\.com/news/[^/?#]+$",
+   "enabled": true
+  },
+  {
+   "id": "anthropic_research",
+   "name": "Anthropic Research (community feed)",
+   "category": "llm",
+   "kind": "rss",
+   "url": "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_research.xml",
+   "enabled": true
+  },
+  {
+   "id": "claude_api_release_notes",
+   "name": "Claude API Release Notes",
+   "category": "llm",
+   "kind": "html_headings",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview",
+   "heading_regex": "^[a-z]+-\\d+-\\d{4}$",
+   "title_prefix": "Claude API release notes",
+   "enabled": true
+  },
+  {
+   "id": "deepmind_blog",
+   "name": "Google DeepMind Blog",
+   "category": "llm",
+   "kind": "rss",
+   "url": "https://deepmind.google/blog/rss.xml",
+   "enabled": true
+  },
+  {
+   "id": "google_ai_blog",
+   "name": "Google Blog - AI",
+   "category": "llm",
+   "kind": "rss",
+   "url": "https://blog.google/technology/ai/rss/",
+   "enabled": true
+  },
+  {
+   "id": "google_gemini_blog",
+   "name": "Google Blog - Gemini",
+   "category": "llm",
+   "kind": "rss",
+   "url": "https://blog.google/products/gemini/rss/",
+   "enabled": true
+  },
+  {
+   "id": "google_developers_blog",
+   "name": "Google Developers Blog",
+   "category": "llm",
+   "kind": "rss",
+   "url": "https://developers.googleblog.com/feeds/posts/default",
+   "enabled": true
+  },
+  {
+   "id": "google_research_blog",
+   "name": "Google Research Blog",
+   "category": "llm",
+   "kind": "rss",
+   "url": "https://research.google/blog/rss/",
+   "enabled": true
+  },
+  {
+   "id": "xai_news",
+   "name": "xAI News",
+   "category": "llm",
+   "kind": "html_links",
+   "url": "https://x.ai/news",
+   "link_regex": "^https://(?:x\\.ai|spacexsi\\.com)/news/[^/?#]+$",
+   "enabled": true
+  },
+  {
+   "id": "meta_ai_blog",
+   "name": "Meta AI Blog",
+   "category": "llm",
+   "kind": "html_links",
+   "url": "https://ai.meta.com/blog/",
+   "link_regex": "^https://ai\\.meta\\.com/blog/[^/?#]+/?$",
+   "enabled": true
+  },
+  {
+   "id": "mistral_news",
+   "name": "Mistral AI News",
+   "category": "llm",
+   "kind": "rss",
+   "url": "https://mistral.ai/rss.xml",
+   "enabled": true
+  },
+  {
+   "id": "deepseek_news",
+   "name": "DeepSeek API News",
+   "category": "llm",
+   "kind": "html_links",
+   "url": "https://api-docs.deepseek.com/updates",
+   "link_regex": "^https://api-docs\\.deepseek\\.com/news/[^/?#]+/?$",
+   "enabled": true
+  },
+  {
+   "id": "deepseek_updates",
+   "name": "DeepSeek API Change Log",
+   "category": "llm",
+   "kind": "html_headings",
+   "url": "https://api-docs.deepseek.com/updates",
+   "heading_regex": "^date-\\d{4}-\\d{2}-\\d{2}$",
+   "title_prefix": "DeepSeek update",
+   "enabled": true
+  },
+  {
+   "id": "qwen_blog",
+   "name": "Qwen Blog",
+   "category": "llm",
+   "kind": "rss",
+   "url": "https://qwenlm.github.io/blog/index.xml",
+   "enabled": true
+  },
+  {
+   "id": "moonshot_blog",
+   "name": "Moonshot/Kimi Platform Blog",
+   "category": "llm",
+   "kind": "html_links",
+   "url": "https://platform.moonshot.ai/blog",
+   "link_regex": "^https://platform\\.kimi\\.ai/blog/posts/[^/?#]+$",
+   "enabled": true
+  },
+  {
+   "id": "minimax_news",
+   "name": "MiniMax News",
+   "category": "llm",
+   "kind": "html_links",
+   "url": "https://www.minimax.io/news",
+   "link_regex": "^https://www\\.minimax\\.io/news/[^/?#]+$",
+   "enabled": true
+  },
+  {
+   "id": "hf_blog",
+   "name": "Hugging Face Blog",
+   "category": "llm",
+   "kind": "rss",
+   "url": "https://huggingface.co/blog/feed.xml",
+   "enabled": true
+  },
+  {
+   "id": "runway_news",
+   "name": "Runway News",
+   "category": "media",
+   "kind": "html_links",
+   "url": "https://runwayml.com/news",
+   "link_regex": "^https://runway\\.com/news/[^/?#]+/[^/?#]+$",
+   "enabled": true
+  },
+  {
+   "id": "runway_research",
+   "name": "Runway Research",
+   "category": "media",
+   "kind": "html_links",
+   "url": "https://runwayml.com/research",
+   "link_regex": "^https://runway\\.com/(?:news/)?research/[^/?#]+$",
+   "enabled": true
+  },
+  {
+   "id": "bfl_blog",
+   "name": "Black Forest Labs Blog (FLUX)",
+   "category": "media",
+   "kind": "html_links",
+   "url": "https://bfl.ai/blog",
+   "link_regex": "^https://bfl\\.ai/blog/[^/?#]+$",
+   "enabled": true
+  },
+  {
+   "id": "luma_news",
+   "name": "Luma AI News",
+   "category": "media",
+   "kind": "html_links",
+   "url": "https://lumalabs.ai/news",
+   "link_regex": "^https://lumalabs\\.ai/news/[^/?#]+$",
+   "max_items": 60,
+   "enabled": true
+  },
+  {
+   "id": "stability_news",
+   "name": "Stability AI News",
+   "category": "media",
+   "kind": "rss",
+   "url": "https://stability.ai/news-updates?format=rss",
+   "enabled": true
+  },
+  {
+   "id": "pika_blog",
+   "name": "Pika Blog",
+   "category": "media",
+   "kind": "rss",
+   "url": "https://pika.art/blog/feed.xml",
+   "enabled": true
+  },
+  {
+   "id": "kling_blog",
+   "name": "Kling AI Blog",
+   "category": "media",
+   "kind": "html_links",
+   "url": "https://kling.ai/blog",
+   "link_regex": "^https://kling\\.ai/blog/[^/?#]+$",
+   "enabled": true
+  },
+  {
+   "id": "hf_org_openai",
+   "name": "HF org: openai",
+   "category": "hf_org",
+   "kind": "hf_org",
+   "org": "openai",
+   "limit": 30,
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "hf_org_google",
+   "name": "HF org: google",
+   "category": "hf_org",
+   "kind": "hf_org",
+   "org": "google",
+   "limit": 30,
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "hf_org_meta-llama",
+   "name": "HF org: meta-llama",
+   "category": "hf_org",
+   "kind": "hf_org",
+   "org": "meta-llama",
+   "limit": 30,
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "hf_org_facebook",
+   "name": "HF org: facebook",
+   "category": "hf_org",
+   "kind": "hf_org",
+   "org": "facebook",
+   "limit": 30,
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "hf_org_mistralai",
+   "name": "HF org: mistralai",
+   "category": "hf_org",
+   "kind": "hf_org",
+   "org": "mistralai",
+   "limit": 30,
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "hf_org_deepseek-ai",
+   "name": "HF org: deepseek-ai",
+   "category": "hf_org",
+   "kind": "hf_org",
+   "org": "deepseek-ai",
+   "limit": 30,
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "hf_org_qwen",
+   "name": "HF org: Qwen",
+   "category": "hf_org",
+   "kind": "hf_org",
+   "org": "Qwen",
+   "limit": 30,
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "hf_org_moonshotai",
+   "name": "HF org: moonshotai",
+   "category": "hf_org",
+   "kind": "hf_org",
+   "org": "moonshotai",
+   "limit": 30,
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "hf_org_zai-org",
+   "name": "HF org: zai-org",
+   "category": "hf_org",
+   "kind": "hf_org",
+   "org": "zai-org",
+   "limit": 30,
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "hf_org_xai-org",
+   "name": "HF org: xai-org",
+   "category": "hf_org",
+   "kind": "hf_org",
+   "org": "xai-org",
+   "limit": 30,
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "hf_org_minimaxai",
+   "name": "HF org: MiniMaxAI",
+   "category": "hf_org",
+   "kind": "hf_org",
+   "org": "MiniMaxAI",
+   "limit": 30,
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "hf_org_microsoft",
+   "name": "HF org: microsoft",
+   "category": "hf_org",
+   "kind": "hf_org",
+   "org": "microsoft",
+   "limit": 30,
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "hf_org_nvidia",
+   "name": "HF org: nvidia",
+   "category": "hf_org",
+   "kind": "hf_org",
+   "org": "nvidia",
+   "limit": 30,
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "hf_org_ibm-granite",
+   "name": "HF org: ibm-granite",
+   "category": "hf_org",
+   "kind": "hf_org",
+   "org": "ibm-granite",
+   "limit": 30,
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "hf_org_allenai",
+   "name": "HF org: allenai",
+   "category": "hf_org",
+   "kind": "hf_org",
+   "org": "allenai",
+   "limit": 30,
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "hf_org_coherelabs",
+   "name": "HF org: CohereLabs",
+   "category": "hf_org",
+   "kind": "hf_org",
+   "org": "CohereLabs",
+   "limit": 30,
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "hf_org_tencent",
+   "name": "HF org: tencent",
+   "category": "hf_org",
+   "kind": "hf_org",
+   "org": "tencent",
+   "limit": 30,
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "hf_org_stepfun-ai",
+   "name": "HF org: stepfun-ai",
+   "category": "hf_org",
+   "kind": "hf_org",
+   "org": "stepfun-ai",
+   "limit": 30,
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "hf_org_xiaomimimo",
+   "name": "HF org: XiaomiMiMo",
+   "category": "hf_org",
+   "kind": "hf_org",
+   "org": "XiaomiMiMo",
+   "limit": 30,
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "hf_org_inclusionai",
+   "name": "HF org: inclusionAI",
+   "category": "hf_org",
+   "kind": "hf_org",
+   "org": "inclusionAI",
+   "limit": 30,
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "hf_org_lgai-exaone",
+   "name": "HF org: LGAI-EXAONE",
+   "category": "hf_org",
+   "kind": "hf_org",
+   "org": "LGAI-EXAONE",
+   "limit": 30,
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "hf_org_openbmb",
+   "name": "HF org: openbmb",
+   "category": "hf_org",
+   "kind": "hf_org",
+   "org": "openbmb",
+   "limit": 30,
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "hf_org_black-forest-labs",
+   "name": "HF org: black-forest-labs",
+   "category": "hf_org",
+   "kind": "hf_org",
+   "org": "black-forest-labs",
+   "limit": 30,
+   "sector": "media",
+   "enabled": true
+  },
+  {
+   "id": "hf_org_stabilityai",
+   "name": "HF org: stabilityai",
+   "category": "hf_org",
+   "kind": "hf_org",
+   "org": "stabilityai",
+   "limit": 30,
+   "sector": "media",
+   "enabled": true
+  },
+  {
+   "id": "hf_org_wan-ai",
+   "name": "HF org: Wan-AI",
+   "category": "hf_org",
+   "kind": "hf_org",
+   "org": "Wan-AI",
+   "limit": 30,
+   "sector": "media",
+   "enabled": true
+  },
+  {
+   "id": "hf_org_lightricks",
+   "name": "HF org: Lightricks",
+   "category": "hf_org",
+   "kind": "hf_org",
+   "org": "Lightricks",
+   "limit": 30,
+   "sector": "media",
+   "enabled": true
+  },
+  {
+   "id": "hf_org_bytedance",
+   "name": "HF org: ByteDance",
+   "category": "hf_org",
+   "kind": "hf_org",
+   "org": "ByteDance",
+   "limit": 30,
+   "sector": "media",
+   "enabled": true
+  },
+  {
+   "id": "hf_org_kwai-kolors",
+   "name": "HF org: Kwai-Kolors",
+   "category": "hf_org",
+   "kind": "hf_org",
+   "org": "Kwai-Kolors",
+   "limit": 30,
+   "sector": "media",
+   "enabled": true
+  },
+  {
+   "id": "hf_org_skywork",
+   "name": "HF org: Skywork",
+   "category": "hf_org",
+   "kind": "hf_org",
+   "org": "Skywork",
+   "limit": 30,
+   "sector": "media",
+   "enabled": true
+  },
+  {
+   "id": "hf_trending_all",
+   "name": "HF Trending models (recent, liked)",
+   "category": "hf_trending",
+   "kind": "hf_trending",
+   "params": {
+    "sort": "trendingScore",
+    "limit": 100
+   },
+   "max_age_days": 30,
+   "min_likes": 30,
+   "enabled": true
+  },
+  {
+   "id": "hf_trending_t2v",
+   "name": "HF Trending text-to-video",
+   "category": "hf_trending",
+   "kind": "hf_trending",
+   "params": {
+    "sort": "trendingScore",
+    "limit": 60,
+    "pipeline_tag": "text-to-video"
+   },
+   "max_age_days": 60,
+   "min_likes": 10,
+   "enabled": true
+  },
+  {
+   "id": "hf_trending_t2i",
+   "name": "HF Trending text-to-image",
+   "category": "hf_trending",
+   "kind": "hf_trending",
+   "params": {
+    "sort": "trendingScore",
+    "limit": 60,
+    "pipeline_tag": "text-to-image"
+   },
+   "max_age_days": 60,
+   "min_likes": 15,
+   "enabled": true
+  },
+  {
+   "id": "hf_trending_i2v",
+   "name": "HF Trending image-to-video",
+   "category": "hf_trending",
+   "kind": "hf_trending",
+   "params": {
+    "sort": "trendingScore",
+    "limit": 60,
+    "pipeline_tag": "image-to-video"
+   },
+   "max_age_days": 60,
+   "min_likes": 10,
+   "enabled": true
+  },
+  {
+   "id": "gh_openai_gpt-oss",
+   "name": "GitHub releases: openai/gpt-oss",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "openai/gpt-oss",
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "gh_openai_codex",
+   "name": "GitHub releases: openai/codex",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "openai/codex",
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "gh_openai_openai-python",
+   "name": "GitHub releases: openai/openai-python",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "openai/openai-python",
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "gh_anthropics_anthropic-sdk-python",
+   "name": "GitHub releases: anthropics/anthropic-sdk-python",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "anthropics/anthropic-sdk-python",
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "gh_anthropics_claude-code",
+   "name": "GitHub releases: anthropics/claude-code",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "anthropics/claude-code",
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "gh_google-gemini_gemini-cli",
+   "name": "GitHub releases: google-gemini/gemini-cli",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "google-gemini/gemini-cli",
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "gh_google-deepmind_gemma",
+   "name": "GitHub releases: google-deepmind/gemma",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "google-deepmind/gemma",
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "gh_meta-llama_llama-models",
+   "name": "GitHub releases: meta-llama/llama-models",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "meta-llama/llama-models",
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "gh_mistralai_mistral-inference",
+   "name": "GitHub releases: mistralai/mistral-inference",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "mistralai/mistral-inference",
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "gh_mistralai_mistral-common",
+   "name": "GitHub releases: mistralai/mistral-common",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "mistralai/mistral-common",
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "gh_deepseek-ai_deepseek-v3",
+   "name": "GitHub releases: deepseek-ai/DeepSeek-V3",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "deepseek-ai/DeepSeek-V3",
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "gh_deepseek-ai_deepseek-r1",
+   "name": "GitHub releases: deepseek-ai/DeepSeek-R1",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "deepseek-ai/DeepSeek-R1",
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "gh_deepseek-ai_deepgemm",
+   "name": "GitHub releases: deepseek-ai/DeepGEMM",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "deepseek-ai/DeepGEMM",
+   "sector": "llm",
+   "enabled": true
+  },
+  {
+   "id": "gh_huggingface_transformers",
+   "name": "GitHub releases: huggingface/transformers",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "huggingface/transformers",
+   "sector": "infra",
+   "enabled": true
+  },
+  {
+   "id": "gh_huggingface_diffusers",
+   "name": "GitHub releases: huggingface/diffusers",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "huggingface/diffusers",
+   "sector": "infra",
+   "enabled": true
+  },
+  {
+   "id": "gh_huggingface_text-generation-inference",
+   "name": "GitHub releases: huggingface/text-generation-inference",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "huggingface/text-generation-inference",
+   "sector": "infra",
+   "enabled": true
+  },
+  {
+   "id": "gh_vllm-project_vllm",
+   "name": "GitHub releases: vllm-project/vllm",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "vllm-project/vllm",
+   "sector": "infra",
+   "enabled": true
+  },
+  {
+   "id": "gh_sgl-project_sglang",
+   "name": "GitHub releases: sgl-project/sglang",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "sgl-project/sglang",
+   "sector": "infra",
+   "enabled": true
+  },
+  {
+   "id": "gh_ollama_ollama",
+   "name": "GitHub releases: ollama/ollama",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "ollama/ollama",
+   "sector": "infra",
+   "enabled": true
+  },
+  {
+   "id": "gh_ggml-org_llama.cpp",
+   "name": "GitHub releases: ggml-org/llama.cpp",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "ggml-org/llama.cpp",
+   "sector": "infra",
+   "enabled": true
+  },
+  {
+   "id": "gh_ggml-org_whisper.cpp",
+   "name": "GitHub releases: ggml-org/whisper.cpp",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "ggml-org/whisper.cpp",
+   "sector": "infra",
+   "enabled": true
+  },
+  {
+   "id": "gh_ml-explore_mlx-lm",
+   "name": "GitHub releases: ml-explore/mlx-lm",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "ml-explore/mlx-lm",
+   "sector": "infra",
+   "enabled": true
+  },
+  {
+   "id": "gh_nvidia_tensorrt-llm",
+   "name": "GitHub releases: NVIDIA/TensorRT-LLM",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "NVIDIA/TensorRT-LLM",
+   "sector": "infra",
+   "enabled": true
+  },
+  {
+   "id": "gh_mlc-ai_mlc-llm",
+   "name": "GitHub releases: mlc-ai/mlc-llm",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "mlc-ai/mlc-llm",
+   "sector": "infra",
+   "enabled": true
+  },
+  {
+   "id": "gh_unslothai_unsloth",
+   "name": "GitHub releases: unslothai/unsloth",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "unslothai/unsloth",
+   "sector": "infra",
+   "enabled": true
+  },
+  {
+   "id": "gh_modelscope_ms-swift",
+   "name": "GitHub releases: modelscope/ms-swift",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "modelscope/ms-swift",
+   "sector": "infra",
+   "enabled": true
+  },
+  {
+   "id": "gh_modelscope_diffsynth-studio",
+   "name": "GitHub releases: modelscope/DiffSynth-Studio",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "modelscope/DiffSynth-Studio",
+   "sector": "media",
+   "enabled": true
+  },
+  {
+   "id": "gh_comfyanonymous_comfyui",
+   "name": "GitHub releases: comfyanonymous/ComfyUI",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "comfyanonymous/ComfyUI",
+   "sector": "media",
+   "enabled": true
+  },
+  {
+   "id": "gh_lightricks_ltx-video",
+   "name": "GitHub releases: Lightricks/LTX-Video",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "Lightricks/LTX-Video",
+   "sector": "media",
+   "enabled": true
+  },
+  {
+   "id": "gh_lightricks_comfyui-ltxvideo",
+   "name": "GitHub releases: Lightricks/ComfyUI-LTXVideo",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "Lightricks/ComfyUI-LTXVideo",
+   "sector": "media",
+   "enabled": true
+  },
+  {
+   "id": "gh_tencent-hunyuan_hunyuanvideo",
+   "name": "GitHub releases: Tencent-Hunyuan/HunyuanVideo",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "Tencent-Hunyuan/HunyuanVideo",
+   "sector": "media",
+   "enabled": true
+  },
+  {
+   "id": "gh_zai-org_cogvideo",
+   "name": "GitHub releases: zai-org/CogVideo",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "zai-org/CogVideo",
+   "sector": "media",
+   "enabled": true
+  },
+  {
+   "id": "gh_modeltc_lightx2v",
+   "name": "GitHub releases: ModelTC/LightX2V",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "ModelTC/LightX2V",
+   "sector": "media",
+   "enabled": true
+  },
+  {
+   "id": "gh_hao-ai-lab_fastvideo",
+   "name": "GitHub releases: hao-ai-lab/FastVideo",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "hao-ai-lab/FastVideo",
+   "sector": "media",
+   "enabled": true
+  },
+  {
+   "id": "gh_lllyasviel_framepack",
+   "name": "GitHub releases: lllyasviel/FramePack",
+   "category": "github_release",
+   "kind": "github_releases",
+   "repo": "lllyasviel/FramePack",
+   "sector": "media",
+   "enabled": true
+  },
+  {
+   "id": "gh_new_repos_labs",
+   "name": "GitHub new repos from AI labs",
+   "category": "github_new_repos",
+   "kind": "github_org_repos",
+   "orgs": [
+    "QwenLM",
+    "deepseek-ai",
+    "Wan-Video",
+    "MoonshotAI",
+    "zai-org",
+    "black-forest-labs",
+    "openai",
+    "google-deepmind",
+    "meta-llama",
+    "facebookresearch",
+    "mistralai",
+    "xai-org",
+    "Lightricks",
+    "Stability-AI",
+    "Tencent-Hunyuan",
+    "MiniMax-AI",
+    "ByteDance-Seed",
+    "XiaomiMiMo",
+    "anthropics",
+    "google-gemini"
+   ],
+   "per_org": 5,
+   "min_interval_sec": 1800,
+   "enabled": true
+  },
+  {
+   "id": "gh_hot_new_llm",
+   "name": "GitHub hot new repos: topic llm",
+   "category": "github_hot",
+   "kind": "github_search",
+   "query": "topic:llm created:>{since} stars:>200",
+   "since_days": 14,
+   "min_interval_sec": 1800,
+   "enabled": true
+  },
+  {
+   "id": "gh_hot_new_videogen",
+   "name": "GitHub hot new repos: topic video-generation",
+   "category": "github_hot",
+   "kind": "github_search",
+   "query": "topic:video-generation created:>{since} stars:>30",
+   "since_days": 14,
+   "min_interval_sec": 1800,
+   "enabled": true
+  },
+  {
+   "id": "gh_hot_new_imagegen",
+   "name": "GitHub hot new repos: topic image-generation",
+   "category": "github_hot",
+   "kind": "github_search",
+   "query": "topic:image-generation created:>{since} stars:>50",
+   "since_days": 14,
+   "min_interval_sec": 1800,
+   "enabled": true
+  }
+ ]
+}
